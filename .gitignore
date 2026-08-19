@@ -1,0 +1,19 @@
+# Data files (knowledge base chunks - not included in framework)
+data/*.db
+data/*.pkl
+data/*.json.gz
+data/chroma_store/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
