@@ -12,6 +12,12 @@ jobs:
     if: ${{ github.event.workflow_run.conclusion == 'failure' }}
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout MisakaNet for intake script
+        uses: actions/checkout@v4
+        with:
+          repository: Ikalus1988/MisakaNet
+          path: misakanet
+
       - name: Get failure logs
         id: logs
         uses: actions/github-script@v9
