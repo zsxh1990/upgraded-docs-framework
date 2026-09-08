@@ -12,8 +12,43 @@ jobs:
     if: ${{ github.event.workflow_run.conclusion == 'failure' }}
     runs-on: ubuntu-latest
     steps:
+      - name: Get failure logs
+        id: logs
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const run = context.payload.workflow_run;
+            const jobs = await github.rest.actions.listJobsForWorkflowRun({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              run_id: run.id,
+              filter: 'failed'
+            });
+
+            let errorLines = [];
+            for (const job of jobs.data.jobs) {
+              try {
+                const logs = await github.rest.actions.downloadJobLogsForWorkflowRun({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  job_id: job.id
+                });
+                const lines = logs.data.split('\n');
+                const errors = lines
+                  .filter(l => /error|fail|exception|assert|traceback/i.test(l))
+                  .slice(0, 50);
+                errorLines.push(...errors);
+              } catch (e) {
+                core.warning(`Could not fetch logs for job ${job.name}: ${e.message}`);
+              }
+            }
+
+            const errorText = errorLines.join('\n').slice(0, 2000);
+            core.setOutput('error', errorText);
+
       - uses: Ikalus1988/MisakaNet/.github/actions/misaka-intake-bot@main
         id: intake
         with:
           mode: suggest-and-intake
           source: ${{ github.repository }}
+          error: ${{ steps.logs.outputs.error }}
